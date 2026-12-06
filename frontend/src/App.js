@@ -14,6 +14,7 @@ import CoachDashboard from "@/pages/CoachDashboard";
 import Landing from "@/pages/platform/Landing";
 import ForgotPassword from "@/pages/platform/ForgotPassword";
 import AccountRecovery from "@/pages/platform/AccountRecovery";
+import DeleteAccount from "@/pages/platform/DeleteAccount";
 import { NavigationGuard } from "@/components/platform/NavigationGuard";
 import { Button } from "@/components/ui/button";
 import AthleteEntry from "@/pages/platform/athlete/AthleteEntry";
@@ -142,6 +143,7 @@ function App() {
 
               {/* ---- legacy single-team flow, kept alive during the transition ---- */}
               <Route path="/privacy" element={<Privacy />} />
+              <Route path="/delete-account" element={<DeleteAccount />} />
 
               <Route path="/legacy" element={<CheckIn />} />
               <Route path="/legacy/coach" element={<CoachLogin />} />
