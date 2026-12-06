@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, ClipboardList, Pencil } from "lucide-react";
 import apiV2, { formatApiError } from "@/lib/apiV2";
@@ -113,6 +114,11 @@ export default function IndividualCheckIn() {
           </StatsView>
         </TabsContent>
       </Tabs>
+      <div className="mt-8 text-center">
+        <Link to="/delete-account?role=athlete" className="text-xs text-muted-foreground underline-offset-2 hover:text-destructive hover:underline" data-testid="delete-account-link">
+          {t("deleteAccount.link")}
+        </Link>
+      </div>
     </AuthShell>
   );
 }
