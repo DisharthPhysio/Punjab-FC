@@ -71,8 +71,11 @@ TEAM_DAILY_LOGIN_LIMIT = int(os.environ.get("TEAM_DAILY_LOGIN_LIMIT", "150"))
 # One account may own several teams; this just keeps the lists the app loads (to_list(50)) complete.
 MAX_TEAMS_PER_ADMIN = 50
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-SUPER_ADMIN_EMAIL_DEFAULT = "disharthjain98@gmail.com"
-SUPER_ADMIN_PASSWORD_DEFAULT = "Disharth10@"
+# SECURITY: this repository is public, so the super admin's credentials must NEVER live in code. They come only from the
+# SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD environment variables. This old default was published in earlier versions;
+# it is kept ONLY so startup can find and delete any account still using it (see _sync_super_admin).
+_PUBLISHED_OLD_SUPER_ADMIN_PASSWORD = "Disharth10@"
+SUPER_ADMIN_MIN_PASSWORD_LEN = 10
 
 
 def init(db, send_email, hash_password, verify_password, jwt_secret, jwt_algorithm, now_utc, today_str):
@@ -125,14 +128,30 @@ async def ensure_indexes():
     await _db.team_logins.create_index("expire_at", expireAfterSeconds=0)   # daily login counters clean themselves up
     await _db.gps_sessions.create_index([("team_id", 1), ("team_player_id", 1), ("date", 1)])
     await _db.player_notes.create_index([("team_id", 1), ("team_player_id", 1), ("created_at", -1)])
-    # Seed the hidden super admin account (env vars override the defaults given at build time).
-    email = os.environ.get("SUPER_ADMIN_EMAIL", SUPER_ADMIN_EMAIL_DEFAULT).strip().lower()
-    password = os.environ.get("SUPER_ADMIN_PASSWORD", SUPER_ADMIN_PASSWORD_DEFAULT)
-    if not await _db.superadmins.find_one({"email": email}):
-        await _db.superadmins.insert_one({
-            "id": str(uuid.uuid4()), "email": email, "password_hash": _hash_password(password),
-            "created_at": _now_utc().isoformat(),
-        })
+    await _sync_super_admin()
+
+
+async def _sync_super_admin():
+    """The hidden super admin exists ONLY if SUPER_ADMIN_EMAIL + a strong SUPER_ADMIN_PASSWORD are set in the environment.
+    With them unset the super admin is simply disabled (fail closed). Any account still using the password that used to be
+    published in this repo is deleted, which also ends every session it had (sessions are checked against this collection)."""
+    async for sa in _db.superadmins.find({}):
+        if _verify_password(_PUBLISHED_OLD_SUPER_ADMIN_PASSWORD, sa["password_hash"]):
+            await _db.superadmins.delete_one({"id": sa["id"]})
+            logger.warning("Deleted a super admin account that still used the publicly known default password")
+    email = os.environ.get("SUPER_ADMIN_EMAIL", "").strip().lower()
+    password = os.environ.get("SUPER_ADMIN_PASSWORD", "")
+    if not email and not password:
+        logger.warning("Super admin disabled: set SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD to enable it")
+        return
+    if not valid_email(email) or len(password) < SUPER_ADMIN_MIN_PASSWORD_LEN or password == _PUBLISHED_OLD_SUPER_ADMIN_PASSWORD:
+        logger.error("Super admin NOT enabled: needs a valid SUPER_ADMIN_EMAIL and a password of at least %d characters that is not the old default", SUPER_ADMIN_MIN_PASSWORD_LEN)
+        return
+    existing = await _db.superadmins.find_one({"email": email})
+    if not existing:
+        await _db.superadmins.insert_one({"id": str(uuid.uuid4()), "email": email, "password_hash": _hash_password(password), "created_at": _now_utc().isoformat()})
+    elif not _verify_password(password, existing["password_hash"]):
+        await _db.superadmins.update_one({"id": existing["id"]}, {"$set": {"password_hash": _hash_password(password)}})  # the env var is the source of truth
 
 
 # ---------- small helpers ----------
@@ -755,12 +774,81 @@ async def team_roster_add(payload: RosterPlayerPayload, team_id: Optional[str] =
     return player
 
 
+# ================= Deleting data (used by account deletion, roster removal and the super admin) =================
+async def _purge_team_players(team_id: str, player_ids: List[str]):
+    """Removes players AND everything recorded about them: check-ins, GPS sessions and coach notes.
+    (Removing only the roster row used to leave their health data behind.)"""
+    if not player_ids:
+        return
+    await _db.checkins_v2.delete_many({"team_id": team_id, "context": "team", "team_player_id": {"$in": player_ids}})
+    await _db.gps_sessions.delete_many({"team_id": team_id, "team_player_id": {"$in": player_ids}})
+    await _db.player_notes.delete_many({"team_id": team_id, "team_player_id": {"$in": player_ids}})
+    await _db.team_players.delete_many({"team_id": team_id, "id": {"$in": player_ids}})
+
+
+async def _purge_team(team_id: str):
+    """Deletes a whole team and all of its data, and unlinks it from every coach."""
+    ids = [p["id"] async for p in _db.team_players.find({"team_id": team_id}, {"_id": 0, "id": 1})]
+    await _purge_team_players(team_id, ids)
+    # belt and braces: anything still tagged with the team (e.g. rows whose player was removed by older code)
+    await _db.checkins_v2.delete_many({"team_id": team_id})
+    await _db.gps_sessions.delete_many({"team_id": team_id})
+    await _db.player_notes.delete_many({"team_id": team_id})
+    await _db.team_logins.delete_many({"team_id": team_id})
+    await _db.admins.update_many({"team_ids": team_id}, {"$pull": {"team_ids": team_id}})
+    await _db.teams.delete_one({"id": team_id})
+
+
+async def _delete_admin_account(admin: dict) -> dict:
+    """A coach's account goes. Teams only this coach could reach are deleted with all their data; teams other
+    coaches still use are kept (ownership passes to one of them) and the leaving coach's name is removed from the notes."""
+    deleted_teams, kept_teams = [], []
+    for tid in admin.get("team_ids") or []:
+        others = await _db.admins.find({"team_ids": tid, "id": {"$ne": admin["id"]}}, {"_id": 0, "id": 1}).to_list(1)
+        if not others:
+            await _purge_team(tid)
+            deleted_teams.append(tid)
+        else:
+            await _db.teams.update_one({"id": tid, "owner_admin_id": admin["id"]}, {"$set": {"owner_admin_id": others[0]["id"]}})
+            kept_teams.append(tid)
+    await _db.player_notes.update_many({"author": admin["email"]}, {"$set": {"author": "Former staff member"}})
+    await _db.admins.delete_one({"id": admin["id"]})
+    return {"teams_deleted": len(deleted_teams), "teams_kept": len(kept_teams)}
+
+
+async def _delete_athlete_account(athlete: dict):
+    await _db.checkins_v2.delete_many({"athlete_id": athlete["id"], "context": "individual"})
+    await _db.athletes.delete_one({"id": athlete["id"]})
+
+
+class DeleteAccountPayload(BaseModel):
+    role: Literal["athlete", "admin"]
+    email: str
+    password: str
+
+
+@platform_router.post("/auth/delete-account")
+async def delete_account(payload: DeleteAccountPayload):
+    """Permanent self-service deletion (Google Play requires this, in the app AND on the web). The person proves it is
+    their account with email + password, so the same endpoint serves the in-app button and the public web page.
+    Deactivating is not enough for Google: the data is really deleted."""
+    coll = _db.athletes if payload.role == "athlete" else _db.admins
+    account = await coll.find_one({"email": norm_email(payload.email)})
+    if not account or not _verify_password(payload.password, account["password_hash"]):
+        raise HTTPException(401, "Incorrect email or password")
+    if payload.role == "athlete":
+        await _delete_athlete_account(account)
+        return {"message": "Account deleted", "teams_deleted": 0, "teams_kept": 0}
+    result = await _delete_admin_account(account)
+    return {"message": "Account deleted", **result}
+
+
 @platform_router.delete("/team/roster/{player_id}")
 async def team_roster_remove(player_id: str, team_id: Optional[str] = None, admin: dict = Depends(get_current_admin)):
     team = await _admins_team(admin, team_id)
-    result = await _db.team_players.delete_one({"id": player_id, "team_id": team["id"]})
-    if result.deleted_count == 0:
+    if not await _db.team_players.find_one({"id": player_id, "team_id": team["id"]}, {"_id": 1}):
         raise HTTPException(404, "Player not found")
+    await _purge_team_players(team["id"], [player_id])   # the name AND their check-ins, GPS sessions and notes
     return {"message": "Removed"}
 
 
@@ -1484,10 +1572,10 @@ async def superadmin_list_athletes(sa: dict = Depends(get_current_superadmin)):
 
 @platform_router.delete("/superadmin/athletes/{athlete_id}")
 async def superadmin_delete_athlete(athlete_id: str, sa: dict = Depends(get_current_superadmin)):
-    await _db.checkins_v2.delete_many({"athlete_id": athlete_id, "context": "individual"})
-    result = await _db.athletes.delete_one({"id": athlete_id})
-    if result.deleted_count == 0:
+    athlete = await _db.athletes.find_one({"id": athlete_id})
+    if not athlete:
         raise HTTPException(404, "Not found")
+    await _delete_athlete_account(athlete)
     return {"message": "Removed"}
 
 
@@ -1506,9 +1594,10 @@ async def superadmin_list_admins(sa: dict = Depends(get_current_superadmin)):
 
 @platform_router.delete("/superadmin/admins/{admin_id}")
 async def superadmin_delete_admin(admin_id: str, sa: dict = Depends(get_current_superadmin)):
-    result = await _db.admins.delete_one({"id": admin_id})
-    if result.deleted_count == 0:
+    admin = await _db.admins.find_one({"id": admin_id})
+    if not admin:
         raise HTTPException(404, "Not found")
+    await _delete_admin_account(admin)
     return {"message": "Removed"}
 
 
@@ -1538,9 +1627,5 @@ async def superadmin_delete_team(team_id: str, sa: dict = Depends(get_current_su
     team = await _db.teams.find_one({"id": team_id})
     if not team:
         raise HTTPException(404, "Team not found")
-    await _db.team_players.delete_many({"team_id": team_id})
-    await _db.checkins_v2.delete_many({"team_id": team_id, "context": "team"})
-    await _db.gps_sessions.delete_many({"team_id": team_id})
-    await _db.admins.update_many({"team_ids": team_id}, {"$pull": {"team_ids": team_id}})
-    await _db.teams.delete_one({"id": team_id})
+    await _purge_team(team_id)
     return {"message": f"{team['team_name']} and all its data were removed."}
