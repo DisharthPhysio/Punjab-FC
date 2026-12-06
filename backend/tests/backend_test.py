@@ -8,8 +8,8 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://email-app-hub-2.prev
 API = f"{BASE_URL}/api"
 
 COACH_EMAIL = "disharthjain98@gmail.com"
-COACH_PASSWORD = "PunjabFC10@"
-OLD_COACH_PASSWORD = "Coach@2026"
+COACH_PASSWORD = os.environ.get("TEST_COACH_PASSWORD", "")
+OLD_COACH_PASSWORD = os.environ.get("TEST_OLD_COACH_PASSWORD", "")
 
 
 @pytest.fixture(scope="session")

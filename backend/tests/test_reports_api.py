@@ -20,7 +20,7 @@ pytestmark = pytest.mark.asyncio
 _hash = lambda p: bcrypt.hashpw(p.encode(), bcrypt.gensalt()).decode()
 _verify = lambda p, h: bcrypt.checkpw(p.encode(), h.encode())
 H = lambda tok: {"Authorization": f"Bearer {tok}"}
-NOW = datetime(2026, 10, 30, 9, 0, tzinfo=timezone.utc)
+NOW = datetime.now(timezone.utc)                                   # real clock: login tokens are validated against it
 day = lambda a: (NOW - timedelta(days=a)).strftime("%Y-%m-%d")
 
 
