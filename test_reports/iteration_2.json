@@ -12,7 +12,7 @@
   ],
   "updated_files": ["/app/backend/tests/backend_test.py"],
   "success_rate": {"backend": "100% (22/22)", "frontend": "100%"},
-  "test_credentials": "disharthjain98@gmail.com / Coach@2026",
+  "test_credentials": "disharthjain98@gmail.com / [redacted]",
   "seed_data_creation": "Submitted a Messi check-in (RPE 7 x 60 min) so trends dialog has data; TEST_UI_Ath roster chip added and removed cleanly.",
   "retest_needed": false,
   "should_main_agent_self_test": false,
