@@ -451,7 +451,9 @@
     "choices3": "Desinstalar la app no elimina tus datos de nuestros servidores; contáctanos para solicitar su eliminación.",
     "contactTitle": "Contacto",
     "contactBody": "Para cualquier duda sobre esta política, o para solicitar una copia o la eliminación de tus datos, contacta con:",
-    "disclaimer": "Esta política es un resumen en lenguaje sencillo ofrecido por transparencia y para cumplir con las tiendas de apps. No sustituye el asesoramiento jurídico; si la app se ofrece de forma más amplia, conviene que la revise un abogado que conozca la ley de protección de datos de las regiones de tus usuarios."
+    "disclaimer": "Esta política es un resumen en lenguaje sencillo ofrecido por transparencia y para cumplir con las tiendas de apps. No sustituye el asesoramiento jurídico; si la app se ofrece de forma más amplia, conviene que la revise un abogado que conozca la ley de protección de datos de las regiones de tus usuarios.",
+    "deleteTitle": "Eliminar tu cuenta",
+    "deleteBody": "Puedes eliminar de forma permanente tu cuenta y todo lo registrado en ella en cualquier momento, dentro de la app o en la página web de abajo. Los jugadores que se unieron con un código de equipo pueden pedírselo a su entrenador o a nosotros."
   },
   "apiErrors": {
     "generic": "Algo salió mal. Inténtalo de nuevo.",
@@ -602,5 +604,27 @@
     "effort_vs_output": "El esfuerzo percibido es mayor que el rendimiento GPS últimamente: posible señal de fatiga.",
     "load_matched": "El esfuerzo percibido (RPE) y la distancia GPS evolucionan juntos (r = {{r}}): la carga interna y externa coinciden.",
     "compliance_low": "Solo {{count}} de los últimos 7 días tienen check-in."
+  },
+  "deleteAccount": {
+    "link": "Eliminar mi cuenta",
+    "title": "Elimina tu cuenta",
+    "intro": "Elimina de forma permanente tu cuenta y los datos asociados. No se puede deshacer.",
+    "whatTitle": "Qué se elimina",
+    "athleteWhat": "Tu cuenta y todos tus check-ins.",
+    "coachWhat": "Tu cuenta de entrenador. Los equipos que solo gestionas tú se eliminan junto con los check-ins, sesiones GPS y notas de cada jugador. Los equipos que también gestionan otros entrenadores se conservan y pasan a ellos.",
+    "playersTitle": "¿Te uniste con un código de equipo?",
+    "playersBody": "Los jugadores que se unieron con un código de equipo no tienen cuenta. Pide a tu entrenador que te quite de la plantilla (esto elimina tus check-ins, datos GPS y notas), o escríbenos y lo haremos.",
+    "contact": "Contacto:",
+    "roleLabel": "Soy",
+    "athlete": "Atleta",
+    "coach": "Entrenador",
+    "confirm": "Entiendo que esto es permanente y no se puede deshacer.",
+    "needConfirm": "Marca la casilla para confirmar.",
+    "button": "Eliminar mi cuenta permanentemente",
+    "deleting": "Eliminando…",
+    "successTitle": "Cuenta eliminada",
+    "successAthlete": "Tu cuenta y tus check-ins se han eliminado de forma permanente.",
+    "successCoach": "Tu cuenta se ha eliminado. Equipos eliminados: {{deleted}}, equipos conservados para otros entrenadores: {{kept}}.",
+    "backHome": "Volver al inicio"
   }
 }

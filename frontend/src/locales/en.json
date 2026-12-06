@@ -451,7 +451,9 @@
     "choices3": "Uninstalling the app does not delete your data from our servers; please contact us to request deletion.",
     "contactTitle": "Contact",
     "contactBody": "For any question about this policy, or to request a copy or deletion of your data, contact:",
-    "disclaimer": "This policy is a plain-language summary provided for transparency and app store compliance. It is not a substitute for legal advice; if this app is offered more widely, consider having it reviewed by a lawyer familiar with data protection law in the regions your users are in."
+    "disclaimer": "This policy is a plain-language summary provided for transparency and app store compliance. It is not a substitute for legal advice; if this app is offered more widely, consider having it reviewed by a lawyer familiar with data protection law in the regions your users are in.",
+    "deleteTitle": "Deleting your account",
+    "deleteBody": "You can permanently delete your account and everything recorded under it at any time, inside the app or on the web page below. Players who joined with a team code can ask their coach, or us, to remove them."
   },
   "apiErrors": {
     "generic": "Something went wrong. Please try again.",
@@ -602,5 +604,27 @@
     "effort_vs_output": "Perceived effort is running higher than GPS output recently: a possible fatigue sign.",
     "load_matched": "Perceived effort (RPE) and GPS distance move together (r = {{r}}): internal and external load agree.",
     "compliance_low": "Only {{count}} of the last 7 days have a check-in."
+  },
+  "deleteAccount": {
+    "link": "Delete my account",
+    "title": "Delete your account",
+    "intro": "Permanently delete your account and the data linked to it. This can't be undone.",
+    "whatTitle": "What gets deleted",
+    "athleteWhat": "Your account and all of your check-ins.",
+    "coachWhat": "Your coach account. Teams that only you manage are deleted together with every player's check-ins, GPS sessions and notes. Teams that other coaches also manage are kept and passed to them.",
+    "playersTitle": "Joined with a team code?",
+    "playersBody": "Players who joined with a team code don't have an account. Ask your coach to remove you from the roster (this deletes your check-ins, GPS data and notes), or email us and we'll do it.",
+    "contact": "Contact:",
+    "roleLabel": "I am a",
+    "athlete": "Athlete",
+    "coach": "Coach",
+    "confirm": "I understand this is permanent and can't be undone.",
+    "needConfirm": "Please tick the box to confirm.",
+    "button": "Permanently delete my account",
+    "deleting": "Deleting…",
+    "successTitle": "Account deleted",
+    "successAthlete": "Your account and check-ins have been permanently deleted.",
+    "successCoach": "Your account has been deleted. Teams deleted: {{deleted}}, teams kept for other coaches: {{kept}}.",
+    "backHome": "Back to start"
   }
 }
