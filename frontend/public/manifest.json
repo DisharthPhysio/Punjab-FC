@@ -1,11 +1,26 @@
 {
   "short_name": "Load & Recovery",
   "name": "Daily Load and Recovery Monitoring",
-  "description": "Athlete daily check-in and squad load/recovery monitoring for Punjab FC.",
+  "description": "Daily athlete check-in and team training-load and recovery monitoring.",
   "icons": [
-    { "src": "logo192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
-    { "src": "logo512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
-    { "src": "maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+    {
+      "src": "logo192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
   ],
   "id": "/",
   "start_url": "/",
