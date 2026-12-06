@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { Copy, Users, KeyRound, ShieldCheck, ChevronRight, Gauge, AlertCircle, MessageCircle, Satellite, CalendarDays, PlusCircle } from "lucide-react";
@@ -314,6 +314,11 @@ export default function TeamHome() {
             </TabsContent>
           </Tabs>
         )}
+        <div className="mt-12 text-center">
+          <Link to="/delete-account?role=admin" className="text-xs text-muted-foreground underline-offset-2 hover:text-destructive hover:underline" data-testid="delete-account-link">
+            {t("deleteAccount.link")}
+          </Link>
+        </div>
       </div>
     </div>
   );
