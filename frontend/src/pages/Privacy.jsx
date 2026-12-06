@@ -66,6 +66,11 @@ export default function Privacy() {
           </ul>
         </Section>
 
+        <Section title={t("privacy.deleteTitle")}>
+          <p>{t("privacy.deleteBody")}</p>
+          <p><Link to="/delete-account" className="font-semibold text-primary" data-testid="privacy-delete-link">{t("deleteAccount.link")}</Link></p>
+        </Section>
+
         <Section title={t("privacy.contactTitle")}>
           <p>
             {t("privacy.contactBody")}{" "}
