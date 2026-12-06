@@ -83,9 +83,10 @@ export default function Landing() {
           ))}
         </div>
 
-        <Link to="/privacy" className="mt-10 text-xs text-muted-foreground hover:text-primary" data-testid="landing-privacy-link">
-          {t("privacy.title")}
-        </Link>
+        <div className="mt-10 flex items-center gap-4 text-xs text-muted-foreground">
+          <Link to="/privacy" className="hover:text-primary" data-testid="landing-privacy-link">{t("privacy.title")}</Link>
+          <Link to="/delete-account" className="hover:text-primary" data-testid="landing-delete-link">{t("deleteAccount.link")}</Link>
+        </div>
       </div>
     </div>
   );
