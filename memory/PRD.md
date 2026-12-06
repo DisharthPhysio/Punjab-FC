@@ -28,7 +28,7 @@
 - Colored Excel: export now leads with a traffic-light color-coded "Dashboard" sheet (green/amber/red/grey).
 - Load Trends: GET /api/trends?name= + AthleteTrendsDialog (recharts) — 7-day load area chart + readiness line chart, click athlete name to open.
 - Auto Daily Email: GET/POST /api/settings/daily-email + APScheduler hourly cron (gated by enabled flag, hour, last_sent) sends the Excel report ~8 PM; dashboard toggle card.
-- Coach password updated to `PunjabFC10@` (env ADMIN_PASSWORD, re-seeded on startup).
+- Coach password is set through the ADMIN_PASSWORD environment variable (re-seeded on startup). Never write it in this repository.
 - Load Spikes (ACWR): compute_acwr_map() (7d acute / 28d chronic avg daily load); dashboard exposes acwr + acwrRisk per athlete + summary.loadSpikes. UI: ACWR column with colored badge, Load Spikes summary card, "Load Spike" filter tab. >1.5=red, 1.3-1.5 or <0.8=amber, 0.8-1.3=green.
 - Weekly Digest: compute_weekly_summary() + send_weekly_digest_email() (HTML table + Excel attachment); GET/POST /api/settings/weekly-digest, POST /api/reports/weekly-now; scheduled_weekly_digest() runs Monday morning. UI: Weekly Digest card with toggle + "Send now" button.
 - Verified: iteration_1 16/16 + iteration_2 22/22 + iteration_3 28/28 backend pytest, 100% frontend E2E.
