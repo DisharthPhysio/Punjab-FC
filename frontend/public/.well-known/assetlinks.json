@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.loadrecovery.monitor",
+      "sha256_cert_fingerprints": [
+        "C6:99:F9:7F:6D:F4:F9:91:0D:DD:86:8E:00:6F:B0:A6:FB:E0:DB:C7:B4:5A:1C:A7:3C:A0:58:1B:F8:79:6C:F3"
+        "5A:D0:AE:55:B2:F3:A6:15:63:4A:2C:88:CC:19:E5:34:49:4F:24:94:67:01:9F:42:51:B5:B0:A9:3E:C0:6D:18"
+      ]
+  }
+  }]
